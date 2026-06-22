@@ -7,16 +7,19 @@ type TransactionStatusProps = {
   isConfirmed?: boolean
 }
 
+// 交易状态组件：把 wagmi 返回的 hash、确认中、确认完成和错误统一展示。
 export function TransactionStatus({
   error,
   hash,
   isConfirming,
   isConfirmed,
 }: TransactionStatusProps) {
+  // 没有任何交易状态时不渲染，避免页面出现空白状态框。
   if (!error && !hash && !isConfirming && !isConfirmed) {
     return null
   }
 
+  // 如果配置了区块浏览器，就把交易 hash 拼成可点击的浏览器链接。
   const txUrl = hash && blockExplorerUrl ? `${blockExplorerUrl}/tx/${hash}` : ''
 
   return (
