@@ -3,6 +3,7 @@ import { formatEther } from 'viem'
 import { useAccount, useBlockNumber, useReadContracts } from 'wagmi'
 import {
   hasStakeContractAddress,
+  stakePoolId,
   stakeContractAddress,
   zeroAddress,
 } from '../config/contracts'
@@ -75,21 +76,28 @@ export function useStakeData() {
   // 这里保留了多个候选函数名，是为了兼容当前 ABI 不完整或不同版本合约命名不一致的情况。
   const reads = useReadContracts({
     contracts: [
-      // 候选 1：用户信息结构体/tuple，常见返回 stAmount、finished、pending。
+      // 真实接口：读取指定池子里当前用户的 stAmount、finishedMetaNode、pendingMetaNode。
       {
         address: stakeContractAddress,
         abi: stakeAbi,
-        functionName: 'users',
-        args: [userAddress],
+        functionName: 'user',
+        args: [stakePoolId, userAddress],
       },
-      // 候选 2：用户待领取奖励。
+      // 真实接口：读取指定池子里当前用户待领取奖励。
       {
         address: stakeContractAddress,
         abi: stakeAbi,
         functionName: 'pendingMetaNode',
-        args: [userAddress],
+        args: [stakePoolId, userAddress],
       },
-      // 候选 3/4：用户已质押数量，不同合约可能叫 stakingBalance 或 balanceOf。
+      // 真实接口：读取当前用户已经解锁、可 withdraw 的数量。
+      {
+        address: stakeContractAddress,
+        abi: stakeAbi,
+        functionName: 'withdrawAmount',
+        args: [stakePoolId, userAddress],
+      },
+      // 候选接口：保留少量旧命名，避免替换成其它合约版本时完全没有兜底。
       {
         address: stakeContractAddress,
         abi: stakeAbi,
@@ -102,7 +110,7 @@ export function useStakeData() {
         functionName: 'balanceOf',
         args: [userAddress],
       },
-      // 候选 5/6：可提取和锁定中的数量，用于 Withdraw 页面。
+      // 候选接口：旧版本可能用 withdrawableBalance/lockedBalance 直接返回 withdraw 页面数据。
       {
         address: stakeContractAddress,
         abi: stakeAbi,
@@ -169,24 +177,24 @@ export function useStakeData() {
     const valueAt = (index: number) =>
       result[index]?.status === 'success' ? result[index].result : undefined
 
-    // 用户 tuple 如果存在，优先从 tuple 取已质押数量；否则尝试其它候选函数。
+    // user(pid,address) 返回 tuple，第一项 stAmount 就是当前池子里的已质押数量。
     const userTuple = valueAt(0)
     const stakedAmount =
       tupleBigint(userTuple, 0) ??
-      bigintFrom(valueAt(2)) ??
-      bigintFrom(valueAt(3))
-    // 奖励优先读 pendingMetaNode(address)，失败时回退到 users tuple 第 2 项。
+      bigintFrom(valueAt(3)) ??
+      bigintFrom(valueAt(4))
+    // 奖励优先读 pendingMetaNode(pid,address)，失败时回退到 user tuple 第 2 项。
     const pendingReward =
       bigintFrom(valueAt(1)) ?? tupleBigint(userTuple, 2) ?? 0n
     // Withdraw 页面相关数据：没有读到就按 0 展示，避免按钮误判为可操作。
-    const withdrawableAmount = bigintFrom(valueAt(4)) ?? 0n
-    const lockedAmount = bigintFrom(valueAt(5)) ?? 0n
+    const withdrawableAmount = bigintFrom(valueAt(2)) ?? bigintFrom(valueAt(5)) ?? 0n
+    const lockedAmount = bigintFrom(valueAt(6)) ?? 0n
     // 池子数据和时间窗口：存在多个候选函数时取第一个成功返回的结果。
-    const totalStaked = bigintFrom(valueAt(6)) ?? bigintFrom(valueAt(7))
-    const maxStakeAmount = bigintFrom(valueAt(8)) ?? bigintFrom(valueAt(9))
-    const startBlock = bigintFrom(valueAt(10))
-    const endBlock = bigintFrom(valueAt(11))
-    const lockedBlocks = bigintFrom(valueAt(12))
+    const totalStaked = bigintFrom(valueAt(7)) ?? bigintFrom(valueAt(8))
+    const maxStakeAmount = bigintFrom(valueAt(9)) ?? bigintFrom(valueAt(10))
+    const startBlock = bigintFrom(valueAt(11))
+    const endBlock = bigintFrom(valueAt(12))
+    const lockedBlocks = bigintFrom(valueAt(13))
     // 可用容量 = 最大额度 - 当前总质押；如果链上数据缺失就保持 undefined。
     const availableCapacity =
       maxStakeAmount !== undefined && totalStaked !== undefined

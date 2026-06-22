@@ -1,6 +1,6 @@
 import { parseEther } from 'viem'
 import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
-import { stakeContractAddress } from '../config/contracts'
+import { stakeContractAddress, stakePoolId } from '../config/contracts'
 import { stakeAbi } from '../contracts/stakeAbi'
 
 // 质押业务的写交易 hook。
@@ -30,7 +30,7 @@ export function useStakeWrite() {
       address: stakeContractAddress,
       abi: stakeAbi,
       functionName: 'unstake',
-      args: [parseEther(amount)],
+      args: [stakePoolId, parseEther(amount)],
       gas: 300_000n,
     })
   }
@@ -41,6 +41,7 @@ export function useStakeWrite() {
       address: stakeContractAddress,
       abi: stakeAbi,
       functionName: 'withdraw',
+      args: [stakePoolId],
       gas: 300_000n,
     })
   }
@@ -51,6 +52,7 @@ export function useStakeWrite() {
       address: stakeContractAddress,
       abi: stakeAbi,
       functionName: 'claim',
+      args: [stakePoolId],
       gas: 300_000n,
     })
   }

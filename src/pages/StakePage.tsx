@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAccount } from 'wagmi'
 import { hasStakeContractAddress } from '../config/contracts'
+import { MetricCard } from '../components/MetricCard'
 import { useStakeData } from '../hooks/useStakeData'
 import { useStakeWrite } from '../hooks/useStakeWrite'
 import { parsePositiveEth } from '../utils/input'
@@ -61,7 +62,7 @@ export function StakePage() {
   return (
     <section className="page">
       <PageHeader title="MetaNode Stake" subtitle="Stake ETH to earn tokens" />
-{/* 
+
       <div className="dashboard-grid">
         <MetricCard
           label="Staked Amount"
@@ -73,7 +74,7 @@ export function StakePage() {
           label="Available Capacity"
           value={stakeData.formatted.availableCapacity}
         />
-      </div> */}
+      </div>
 
       <div className="action-card">
         <label htmlFor="stake-amount">Amount to Stake</label>

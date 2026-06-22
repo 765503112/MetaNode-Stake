@@ -12,7 +12,10 @@ export const stakeAbi = [
     type: 'function',
     name: 'unstake',
     stateMutability: 'nonpayable',
-    inputs: [{ name: '_amount', type: 'uint256' }],
+    inputs: [
+      { name: '_pid', type: 'uint256' },
+      { name: '_amount', type: 'uint256' },
+    ],
     outputs: [],
   },
   // 提取已经完成锁定期的 ETH。
@@ -20,7 +23,7 @@ export const stakeAbi = [
     type: 'function',
     name: 'withdraw',
     stateMutability: 'nonpayable',
-    inputs: [],
+    inputs: [{ name: '_pid', type: 'uint256' }],
     outputs: [],
   },
   // 领取当前账号累计的 MetaNode 奖励。
@@ -28,27 +31,44 @@ export const stakeAbi = [
     type: 'function',
     name: 'claim',
     stateMutability: 'nonpayable',
-    inputs: [],
+    inputs: [{ name: '_pid', type: 'uint256' }],
     outputs: [],
   },
-  // 用户信息候选接口：不同合约版本可能用 tuple 返回用户质押和奖励数据。
+  // 用户信息接口：第一个参数是池子 id，第二个参数是用户地址。
   {
     type: 'function',
-    name: 'users',
+    name: 'user',
     stateMutability: 'view',
-    inputs: [{ name: '_account', type: 'address' }],
+    inputs: [
+      { name: '_pid', type: 'uint256' },
+      { name: '_account', type: 'address' },
+    ],
     outputs: [
       { name: 'stAmount', type: 'uint256' },
       { name: 'finishedMetaNode', type: 'uint256' },
       { name: 'pendingMetaNode', type: 'uint256' },
     ],
   },
-  // 用户待领取奖励候选接口。
+  // 用户待领取奖励接口。
   {
     type: 'function',
     name: 'pendingMetaNode',
     stateMutability: 'view',
-    inputs: [{ name: '_account', type: 'address' }],
+    inputs: [
+      { name: '_pid', type: 'uint256' },
+      { name: '_account', type: 'address' },
+    ],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+  // 当前账号在指定池子里已经解锁、可以提取的 ETH 数量。
+  {
+    type: 'function',
+    name: 'withdrawAmount',
+    stateMutability: 'view',
+    inputs: [
+      { name: '_pid', type: 'uint256' },
+      { name: '_account', type: 'address' },
+    ],
     outputs: [{ name: '', type: 'uint256' }],
   },
   // 用户已质押数量候选接口之一。

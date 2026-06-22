@@ -19,6 +19,9 @@ export const stakeContractAddress = (
 // 页面通过这个布尔值判断是否允许发起真实合约请求。
 export const hasStakeContractAddress = stakeContractAddress !== zeroAddress
 
+// MetaNodeStake 是多池合约；ETH 池默认使用 pid=0。
+export const stakePoolId = BigInt(import.meta.env.VITE_STAKE_POOL_ID || '0')
+
 // 区块浏览器地址用于把交易 hash 拼成可点击链接。
 export const blockExplorerUrl = (
   import.meta.env.VITE_BLOCK_EXPLORER_URL || ''
